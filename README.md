@@ -179,3 +179,14 @@ Ames Housing Dataset: De Cock, D. (2011). Ames, Iowa: Alternative to the Boston 
 Macroeconomic data: U.S. Census Bureau (retail trade, construction spending, new home sales series) and Federal Reserve Bank of St. Louis (FRED) - regional employment, wage, and housing series for Ames, Iowa.
 
 R packages: tidyverse (Wickham et al.), glmnet (Friedman, Hastie, Tibshirani), randomForest (Breiman), forecast (Hyndman et al.), h2o (H2O.ai).
+---
+
+## Contact
+
+<div align="center">
+  <img src="images/thumbnails/ehcastroh_teach_banner_flower.png" alt="ehcastroh" width="90" style="border-radius: 50%;" />
+
+  <sub>ehcastroh</sub>
+
+  <a href="https://github.com/ehcastroh">GitHub</a> · <a href="https://www.linkedin.com/in/ehcastroh/">LinkedIn</a>
+</div>
