@@ -1,8 +1,5 @@
 ####-----------------------------------------------------------------------------####
-#   title: "IEOR 142 Group Project -- Time Depenencies"                             #
-#   author: "Elias Castro Hernandez, and Darren Fang"                               #
-#   date: "December 2017"                                                           # 
-#   purpose: Perform Time Series analysis and other time dependant processes        #
+#   purpose: Perform Time Series analysis and other time dependent processes        #
 ####-----------------------------------------------------------------------------####
 
 

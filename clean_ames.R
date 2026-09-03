@@ -1,7 +1,4 @@
 ###----------------------------###
-# title: "IEOR 142 Group Project"
-# author: "Elias Casto Hernandez"
-# date: "November 2017"
 # purpose: Perform clean up and convert monthly
 # Ames response variables to Quarterly response(s)
 ###----------------------------###

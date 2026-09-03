@@ -1,7 +1,5 @@
 ---
-title: "EDA"
-author: "Zhi Ji"
-date: "2017/11/29"
+title: "Exploratory Data Analysis - Macroeconomic Predictors"
 output: html_document
 ---
 

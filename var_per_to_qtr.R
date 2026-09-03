@@ -1,8 +1,5 @@
 ###------------------------------------------------------------------###
-# title: "IEOR 142 Group Project -- All time series to quarterly"
-# author: "Darren Fang, and Elias Casto Hernandez"
-# date: "November 2017"
-# purpose: Automate time stamp range from various to quarterly
+# purpose: Convert macroeconomic time series from various periodicities to quarterly
 ###------------------------------------------------------------------###
 
 

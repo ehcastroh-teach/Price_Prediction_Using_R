@@ -1,8 +1,5 @@
 ###----------------------------------------------------------------------------###
-# title: "IEOR 142 Group Project -- EDA of Macroecomic Data and Ames Response"
-# author: "Elias Castro Hernandez, Darren Fang, Matthew Clagett, and Zhi Ji"
-# date: "November 2017"
-# purpose: Perform Exploratory Data Analysis (EDA) on Macroecomic/Ames
+# purpose: ML modeling of Ames housing sale prices using macroeconomic predictors
 ###----------------------------------------------------------------------------###
 
 #### Install library dependencies ####

@@ -1,7 +1,5 @@
 ---
-title: "Time series model"
-author: "Zhi Ji"
-date: "2017/11/20"
+title: "Time Series Models - ARIMA and SARIMA"
 output: html_document
 ---
 
@@ -36,11 +34,7 @@ When you click the **Knit** button a document will be generated that includes bo
 
 ```{r echo = FALSE, message=FALSE, warning=FALSE, include = TRUE}
 ###----------------------------###
-# title: "IEOR 142 Group Project"
-# author: "Elias Casto Hernandez"
-# date: "November 2017"
-# purpose: Perform clean up and convert monthly
-# Ames response variables to Quarterly response(s)
+# purpose: Convert monthly Ames response variables to quarterly and fit time series models
 ###----------------------------###
 
 ### Load Libraries and Packages ###
@@ -98,7 +92,7 @@ mean_qa <- function(x, y, m){
 
 ```{r echo = FALSE, message=FALSE, warning=FALSE, include = TRUE}
 #load the macro data
-macro = read.csv("/Users/zhiji/project/Monthly_Ames_and_Macro_Data.csv")
+macro = read.csv("Monthly_Ames_and_Macro_Data.csv")
 macro
 #pick up the first two columns
 price = data.frame(macro$Date, macro$SalePrice)
