@@ -1,8 +1,5 @@
 ####-----------------------------------------------------------------------------####
-#   title: "IEOR 142 Group Project -- EDA of Macroecomic Data and Ames Response"    #
-#   author: "Elias Castro Hernandez, and Darren Fang"                               #
-#   date: "December 2017"                                                           # 
-#   purpose: Perform Exploratory Data Analysis (EDA) on Macroecomic/Ames            #
+#   purpose: Perform Exploratory Data Analysis (EDA) on macroeconomic/Ames data    #
 ####-----------------------------------------------------------------------------####
 
 
