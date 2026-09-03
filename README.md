@@ -1,109 +1,181 @@
-# Price Prediction (Retail Housing) 
-## Effects of Macroeconomic Indicators in Ames Dataset Price Predictions
+# Price Prediction Using R
 
+A working R project that shows how macroeconomic indicators from the U.S. Census Bureau and Federal Reserve can extend the Ames Housing dataset beyond its standard micro-predictors (square footage, bathrooms, etc.) to predict quarterly home sale prices. The project tests seven regression and machine learning methods alongside five time series models, making it a practical reference for comparing predictive approaches on the same target variable.
 
-#### Introduction 
-A collaborative project for predicting Housing Prices in Ames dataset. 
+---
 
-Project expands upon the commonly used Ames Housing dataset.  Instead of utilizing “micro” predictors, such as square footage, number of bathrooms, etc., we introduce “macro” predictors to predict the Sale Price of homes in Ames.  “Macro” predictors consist of predictors that measure "general economic strength" of the Ames region in Iowa.  Using the acquired macro predictors, the project's goal is (1) to improve upon the existing Ames dataset, and (2) to create a better prediction model of housing prices in the Ames dataset.
+## Learning Objectives
 
-#### Motivation
-Being able to predict the housing prices in a region such as Ames could be beneficial to several different groups of people.  For numerous financial corporations that specialize in the real estate industry, a better prediction model would allow them to decide whether or not they would like to invest in a region such as Ames.  Another example would be service related businesses.  An increase in housing prices would mean a more populated area and wealthier individuals.  Analysts at these service companies would notice this and decide if their company should open a store in that location.  Ultimately a better predictive model will allow several different groups to make more informed decisions
+- Collect, clean, and merge external macroeconomic data with a structured tabular dataset
+- Convert between monthly and quarterly time granularities in R
+- Apply and compare regularized regression methods (Ridge, LASSO) against tree-based and deep learning baselines
+- Fit and evaluate classical time series models (Linear Trend, Random Walk, AR, ARIMA, SARIMA) on housing price data
+- Interpret out-of-sample R-squared (OSR2) and understand why in-sample fit does not predict generalization
 
-#### Methodology
-For this project we decided to follow two routes in terms of implementing methods for analysis.  First, since we are predicting Sale Price of homes in Ames, based on our “macro” predictors, we first carried out a complete analysis on the generic Ames datset -- the purpose of which was to establish a baseline for comparison.   
+---
 
-The methods for this first part of analysis were:
- 
-1) Naive Linear Regression
-2) “Common Sense” Linear Regression
-3) Ridge Regression
-4) LASSO
-5) Forward Stepwise
-6) Random Forest
-7) Deep Learning
+## Data / File Dictionary
 
-For the second part of analysis we decided to implement different Time Series methods.  We decided to use Time Series to examine how strong the predictive power of these methods would be in comparison to the previous methods listed above.   The methods utilized for the second part of our analysis were: 
+| File | Role | Description |
+|---|---|---|
+| `clean_ames.R` | Step 1: Data Cleaning | Reads `qtr_ames.csv`, converts monthly sale records to quarterly average prices per year, writes `Ames Quarterly Responses.csv` |
+| `var_per_to_qtr.R` | Step 1: Data Cleaning | Converts multiple macroeconomic CSVs from varying periodicities (monthly and quarterly) into a unified quarterly format across 12 economic categories |
+| `stitch.R` | Step 1: Data Cleaning | Merges all CSVs in a directory into a single monthly data frame; also converts quarterly FRED series to monthly by repeating values |
+| `utils.R` | Shared Utilities | Defines the `Month_to_Quarter()` helper function used across cleaning scripts; source this file before calling the function |
+| `combine_macro_data.R` | Step 1: Data Cleaning | Reads all `*.csv` files in the working directory and column-binds them into `Ames Macro Monthly Predictors.csv` |
+| `EDA.Rmd` | Step 2: EDA | Exploratory scatter plots and histograms comparing pairs of macroeconomic variables |
+| `eda_house_prices.R` | Step 2: EDA | Exploratory data analysis on the merged macroeconomic and Ames response data |
+| `time_dependence.R` | Step 3: Time Series | Plots variable changes over time, fits a Linear Trend Model and a Random Walk Model, compares them side-by-side using `gridExtra` |
+| `ts_predicting_house_prices.R` | Step 3 + Modeling | Full ML pipeline: naive linear regression, common sense LM, Ridge, LASSO, Forward Stepwise, Random Forest, and a deep learning baseline via h2o |
+| `timeseries.Rmd` | Step 3: Time Series | Converts monthly Ames prices to quarterly, fits ARIMA and SARIMA models using the `forecast` package |
+| `ames_ml_analysis.R` | Modeling (reference) | Earlier exploratory ML analysis on letter-recognition data; kept as a reference for model evaluation patterns (OSR2, confusion matrices) |
 
-1) Linear Trend 
-2) Random Walk
-3) Autoregressive
-4) ARIMA
-5) SARIMA
+---
 
-#### Results
+## Workflow Diagram
 
-##### First Methodology
+```
+Raw Data Sources
+(FRED, Census Bureau, Ames Dataset)
+         |
+         v
+[Step 1: Data Cleaning]
+  clean_ames.R          <- converts Ames monthly sales to quarterly
+  var_per_to_qtr.R      <- unifies macro data to quarterly cadence
+  combine_macro_data.R  <- merges all CSVs into one predictor table
+  stitch.R              <- alternative merge path / monthly handling
+  utils.R               <- Month_to_Quarter() shared helper
+         |
+         v
+[Step 2: Exploratory Data Analysis]
+  EDA.Rmd               <- scatter plots of macro variable pairs
+  eda_house_prices.R    <- merged dataset EDA
+         |
+         v
+[Step 3: Modeling]
+  ts_predicting_house_prices.R  <- Ridge, LASSO, RF, Deep Learning
+  time_dependence.R             <- Linear Trend, Random Walk
+  timeseries.Rmd                <- ARIMA, SARIMA
+```
 
-1) Naive Linear Regression : This model trained very well on the test set with a R^2 value of 0.521.  Did not use this method for a test set since it is very similar to a common sense linear regression.   
+---
 
-2) Common Sense Linear Regression:  This model gave a very negative R^2 value which indicated that it is a poor model for predicting the Sale Price.
+## Step-by-Step Walkthrough
 
-3) Ridge Regression:  Another model which resulted in very poor results which would suggest that it is another poor model for predicting the Sale Price.  
+### Step 1: Data Cleaning
 
-4) LASSO: This model performed the same as Ridge Regression and is a poor model for predicting the Sale Price.  
+**Why this is the hardest step.** Macroeconomic data from FRED and the U.S. Census is collected at different frequencies - some series are monthly, others quarterly. Before any model can run, everything must land on the same time axis.
 
-5) Forward Stepwise:  This model had a much less negative R^2 value but in turn had a much larger error value which leads us to believe that this indicates this is a poor model for predicting the Sale Price. 
+`var_per_to_qtr.R` handles the bulk of this: it reads 60+ individual CSV files (one per economic indicator) and passes monthly ones through `Month_to_Quarter()` to average each trio of months into a quarter. Quarterly series are read directly. The result is 12 grouped output files (e.g., `Quarterly Wholesale Trade.csv`, `Quarterly New Residential Construction.csv`) plus a final merged `Macroeconomic Indicators.csv`.
 
-6) Random Forest:  The only model we achieved with a positive R^2 value and a minimal amount of error.  While in comparison to our other models this is better, but its predictive ability is still lacking.  
+`clean_ames.R` handles the Ames response side: it reads the raw Ames dataset, groups sale records by year and quarter using `dplyr`, and computes the mean `SalePrice` per quarter. This produces the quarterly response vector that the regression and time series models predict.
 
-7) Deep Learning: Only able to get the output of the error values for this method, but yielded good error results.  
+`utils.R` defines `Month_to_Quarter()` once so it does not need to be copied into every script. Source it at the top of any script that needs it: `source("utils.R")`.
 
-##### Remark: 
-Based on the results above and while working through the assignment we realized that the main source of these lacking results were our predictors.  All of our dataset contained predictors that were of no value towards predicting the Sale Price. 
+`combine_macro_data.R` reads all `*.csv` files in the current directory and column-binds them. Run it from a directory containing only the macro predictor CSVs to avoid accidentally including unrelated files.
 
-##### Comparison and Second Methodology
+### Step 2: Exploratory Data Analysis
 
-1) Linear model : a simple linear trend model, this model just did a linear regression, fit all the points into a straight line. This model is apparently not good (see appendix figure2).
+`EDA.Rmd` visualizes pairwise relationships among the macro predictors using `ggplot2` scatter plots. The goal is to identify collinear predictors (e.g., Construction Spending Residential and Building Materials Dealers) before fitting models, since both Ridge and LASSO handle multicollinearity differently.
 
-2) Random walk : the house price is equal the house price of previous time period plus an error term. It looks pretty good, but in fact just a x shift of the origin data set(see appendix figure 3).
+`eda_house_prices.R` examines the merged dataset. Check the distribution of `LogSalePrice` - the project log-transforms the response to make high-priced homes contribute proportionally, not dominantly, to regression error.
 
-3) Autoregressive : the predicted house price for a given month is a weighted average of previous month’s house price(see appendix figure 4).
+### Step 3: Modeling
 
-4) ARIMA (autoregressive integrated moving average) : This model is a generation of an autoregressive moving average model. This model is generally denoted as ARIMA(p,d,q), the performance of this model (see appendix figure 6)
-Where  p is the order (number of time lags) of the autoregressive model, d is the degree of differencing (the number of times the data have had past values subtracted), and q is the order of the moving-average model.
+**Why two modeling tracks?** The macro predictors are measured at the population level - they describe economic conditions in Ames broadly, not characteristics of individual houses. That means the project is actually predicting aggregate quarterly price levels from aggregate economic signals - a time series problem as much as a cross-sectional one. Running both tracks makes the comparison honest.
 
-5) SARIMA(seasonal autoregressive integrated moving average) ： this model is usually denoted as ARIMA(p,d,q)(P,D,Q)m, where m refers to the number of periods in each season, and the uppercase P,D,Q refer to the autoregressive, differencing, and moving average terms for the seasonal part of the ARIMA model.  For the purpose of good comparison, we assign both of two ARIMA models (1, 1, 7)(see appendix figure 7). In figure 6 and figure 7, we display the image so that it is easily for people to visualize the performance intuitively by put the prediction and testing set in a parallel way.
+**ML track (`ts_predicting_house_prices.R`):**
 
-#### Conclusion and Next Steps
-Ideally, our group would have liked to have better results to discuss but this was the reality of our project.  Given more time we would liked to have built a better predictive model that would have allowed us to accurately predict the Sale Prices for the Ames Dataset.  To do this we would have to spent a lot more time in carefully deciding which predictors to use and if those predictors would even be of value towards prediction.  We believe that many of the methods we implemented would have produced more significant results in a working dataset.  Ultimately, we would have wanted our final predictive model to be an ensemble model that included several different methods that we described above.
+Train data covers 2006-2008 (36 monthly observations aggregated to quarters). Test data covers 2009-2010 (20 months). The split is chronological - not random - because random splits would leak future information into training.
 
-Any subsequent efforts on the the part of our team to develop a better house-price prediction model would likely need to deviate from the “doll house” nature of the Ames set.  The careful curation of the set makes it a great learning tool, but the limitations can quickly be seen when trully familiar with the data.  We believe that should we encounter the same project formulation in the future, we would depart from our previous set, and instead deeply consider our efforts, our modeling goals, and then create “farm” from which we can pull data from, in our efforts to evolve and improve our modeling formulations..   
+- Naive Linear Regression: fits all predictors including polynomial expansions via `poly()`. Achieves high in-sample R2 but overfits severely.
+- Common Sense LM: uses raw predictors without polynomial terms. A better regularization baseline.
+- Ridge (`alpha=0` in `glmnet`): penalizes all coefficients toward zero but retains all predictors. `cv.glmnet` selects lambda by cross-validation. Ridge performs best when many predictors are informative.
+- LASSO (`alpha=1`): sets some coefficients exactly to zero, effectively doing variable selection. The number of non-zero coefficients is controlled by the `lambda.1se` rule.
+- Forward Stepwise: starts from an intercept-only model and greedily adds predictors. The `step()` call limits to 25 steps to avoid overfitting.
+- Random Forest: ensemble of 500 decision trees. The `do.trace=FALSE` flag suppresses per-tree progress output. Variable importance is available via `varImpPlot()` if called on the fitted model.
+- Deep Learning (h2o): two hidden layers of 10 neurons each, 20 epochs. `h2o.init()` must be called before creating any `h2o` data frames.
 
+**Time series track (`time_dependence.R`, `timeseries.Rmd`):**
 
+`time_dependence.R` fits two baselines. The Linear Trend Model regresses `SalePrice ~ TimePeriod` - a straight line through time. The Random Walk model uses yesterday's price as today's forecast (lag-1 predictor). Both are plotted side-by-side using `gridExtra::grid.arrange()`.
 
+`timeseries.Rmd` uses `auto.arima()` from the `forecast` package to select ARIMA orders automatically, then fits a manual ARIMA(1,1,7) and SARIMA(1,1,7)(1,1,7)[12] for comparison. The holdout set covers the final 8 quarters.
 
+### Results Summary
 
-## Start Here:
-R was used for all data gathering, cleaning, and modeling purposes.
+All macro-predictor models underperform the standard micro-predictor Ames baseline. The key finding: the 60+ macroeconomic series, while economically meaningful, do not carry enough Ames-specific signal to outperform house-level features (square footage, neighborhood, quality rating). Random Forest is the only ML model with positive test OSR2. Among time series models, ARIMA(1,1,7) produces the most visually plausible forecasts but is still limited by the short time series (20 quarters of training data).
 
-Multiple R scripts were written in order to carry out project. To execute our procedure:
+---
 
-1) Data Cleaning (in order):
+## How to Run
 
-    clean_ames.R
-    
-    varPer_to_qtr.R
-    
-    stitch.R	
-        
-2) Explanatory Data Analysis (in no particular order): 
+```r
+# 1. Set your working directory to the repo root
+setwd("/path/to/Price_Prediction_Using_R")
 
-    EDA.Rmd	
-    
-    EDA_Predicting_House_Prices.R	
+# 2. Install dependencies (run once)
+install.packages(c("tidyverse", "stringr", "glmnet", "pls", "leaps",
+                   "randomForest", "caret", "h2o", "dplyr", "ggplot2",
+                   "GGally", "plotly", "reshape2", "ggfortify", "lubridate",
+                   "xts", "KFAS", "gridExtra", "forecast", "tseries"))
 
-3) Modeling and Prediction (in no particular order):
+# 3. Data cleaning (run in order)
+source("utils.R")           # load shared helpers first
+source("clean_ames.R")      # produces: Ames Quarterly Responses.csv
+source("var_per_to_qtr.R")  # produces: Macroeconomic Indicators.csv
+                             # (requires all raw macro CSVs in working directory)
 
-    TS_Predicting_House_Prices.R	
-    
-    timeDependence.R	
-    
-    timeseries.Rmd	
-    
-    142 Ames Analysis.R
+# 4. EDA
+# Knit EDA.Rmd from RStudio, or source eda_house_prices.R
 
-### A brief consideration:
-##### Majority of labor associated with this project is consumed by data gathering and clean up. Should you choose to expand on our efforts, please reach out to me directly and I can share the raw, preprocessed data sets we used. 
+# 5. Modeling
+source("ts_predicting_house_prices.R")  # ML methods
+source("time_dependence.R")             # Time series baselines
+# Knit timeseries.Rmd for ARIMA/SARIMA
+```
 
+**Note on data availability:** The raw macroeconomic CSVs required by `var_per_to_qtr.R` and `combine_macro_data.R` are not included in this repository. They were sourced from the U.S. Census Bureau (retail and construction series) and the Federal Reserve Economic Data (FRED) portal at `https://fred.stlouisfed.org`, filtered for Ames, Iowa with quarterly granularity. The processed outputs (`Macroeconomic Indicators.csv`, `Ames Quarterly Responses.csv`) are also not included because of file size. To reproduce from scratch, download the relevant FRED series for Story County, Iowa for the period 2006-2010.
 
+---
+
+## Key Concepts Glossary
+
+**Out-of-sample R-squared (OSR2):** A measure of how well a model predicts on data it was not trained on. Defined as `1 - SSE/SST` where SST uses the training mean as the baseline. A negative value means the model does worse than simply predicting the training mean.
+
+**Regularization (Ridge / LASSO):** A technique that adds a penalty term to the loss function to discourage large coefficients. Ridge penalizes the sum of squared coefficients; LASSO penalizes the sum of absolute values. LASSO produces sparse solutions; Ridge does not.
+
+**Macroeconomic indicator:** A statistical measure that reflects economic activity at a regional or national scale - examples here include quarterly retail trade figures, construction spending, and homeownership vacancy rates from U.S. government data sources.
+
+**Temporal data leakage:** The error of including future information in a model's training set. For time series data, train/test splits must respect chronological order - shuffled splits are invalid.
+
+**ARIMA(p, d, q):** Autoregressive Integrated Moving Average. `p` is the number of autoregressive lags, `d` is the degree of differencing (applied to remove trends), `q` is the number of moving average terms.
+
+**SARIMA(p, d, q)(P, D, Q)[m]:** Seasonal extension of ARIMA. Uppercase terms model seasonal patterns at period `m`. Here `m=12` reflects monthly seasonality in quarterly-aligned data.
+
+**Random Walk:** A time series model where the next observation equals the current observation plus random noise. Surprisingly competitive as a baseline for short financial series.
+
+**Lambda (regularization):** The strength of the penalty in Ridge/LASSO. Selected by cross-validation (`cv.glmnet`). `lambda.1se` chooses the largest lambda within one standard error of the minimum cross-validation error, preferring sparser models.
+
+**h2o:** An open-source distributed machine learning platform with an R API. Used here for the deep learning baseline. Requires Java and initialization via `h2o.init()` before any data can be loaded.
+
+**Quarterly average:** Each quarterly price observation in this project is the mean `SalePrice` across all Ames home sales recorded in that quarter, not a single transaction price.
+
+---
+
+## Further Reading
+
+- *Introduction to Statistical Learning with Applications in R* (ISLR) - regression and regularization foundations
+- *Forecasting: Principles and Practice* (Hyndman and Athanasopoulos) - ARIMA, SARIMA, and exponential smoothing - free online at `https://otexts.com/fpp3/`
+- Ames Housing Dataset documentation (De Cock, 2011) - Journal of Statistics Education
+- FRED documentation for Iowa economic series: `https://fred.stlouisfed.org/tags/series?t=ames%3Bia`
+
+---
+
+## Credits and Acknowledgements
+
+Ames Housing Dataset: De Cock, D. (2011). Ames, Iowa: Alternative to the Boston Housing Data as an End of Semester Regression Project. *Journal of Statistics Education*, 19(3).
+
+Macroeconomic data: U.S. Census Bureau (retail trade, construction spending, new home sales series) and Federal Reserve Bank of St. Louis (FRED) - regional employment, wage, and housing series for Ames, Iowa.
+
+R packages: tidyverse (Wickham et al.), glmnet (Friedman, Hastie, Tibshirani), randomForest (Breiman), forecast (Hyndman et al.), h2o (H2O.ai).

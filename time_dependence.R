@@ -22,7 +22,6 @@ library(KFAS)              # Time-Series Averages
 
 
 #### Reading and exploration of data ####
-setwd('C:/Users/Alaina Castro/Desktop/elias_to_delete/macro_data')
 mo_AM <- read.csv("Monthly_Ames_and_Macro_Data.csv")
 
 # Minor cleaning of data

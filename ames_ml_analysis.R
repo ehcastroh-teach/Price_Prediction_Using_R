@@ -19,8 +19,6 @@ library(lme4)
 library(h2o)
 ## Load the data
 getwd()
-setwd("/Users/Darren/Desktop")
-
 ames <- read.csv("Ames.csv")
 amesdata <- read.csv("Ames_Macro_Monthly_Predictors.csv")
 
